@@ -1,0 +1,121 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-gitlab-pipeline-reviewer"
+version = "0.1.0"
+description = "AI-powered GitLab CI/CD pipeline reviewer: deterministic static rule engine plus LLM semantic review."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Pipeline Reviewer Team" }]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Software Development :: Quality Assurance",
+    "Framework :: FastAPI",
+    "Private :: Do Not Upload",
+]
+
+# Runtime dependencies. Versions are floor-pinned per major to keep the
+# resolver from picking unrelated breaking releases. The lockfile (uv.lock /
+# pip-tools) is the source of truth for reproducible installs.
+dependencies = [
+    # Web framework + ASGI
+    "fastapi>=0.115.0,<0.116",
+    "uvicorn[standard]>=0.32.0,<0.33",
+    # Settings / models
+    "pydantic>=2.9.0,<3",
+    "pydantic-settings>=2.6.0,<3",
+    # Persistence
+    "SQLAlchemy[asyncio]>=2.0.36,<2.1",
+    "asyncpg>=0.30.0,<0.31",
+    "alembic>=1.13.3,<1.14",
+    # Async work queue + cache
+    "arq>=0.26.1,<0.27",
+    "redis>=5.2.0,<6",
+    # YAML
+    "ruamel.yaml>=0.18.6,<0.19",
+    # LLM providers
+    "anthropic>=0.39.0,<1",
+    "openai>=1.54.3,<2",
+    # Secrets / HTTP / schemas
+    "hvac>=2.3.0,<3",
+    "httpx>=0.27.2,<0.28",
+    "jsonschema>=4.23.0,<5",
+    # Observability
+    "opentelemetry-api>=1.27.0,<2",
+    "opentelemetry-sdk>=1.27.0,<2",
+    "opentelemetry-exporter-otlp>=1.27.0,<2",
+    "prometheus-client>=0.21.0,<1",
+    "structlog>=24.4.0,<25",
+    # AuthN/AuthZ for admin API
+    "authlib>=1.3.2,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Test
+    "pytest>=8.3.3,<9",
+    "pytest-asyncio>=0.24.0,<0.25",
+    "pytest-cov>=5.0.0,<6",
+    "hypothesis>=6.115.0,<7",
+    "testcontainers[postgres,redis]>=4.8.2,<5",
+    # Lint / type / supply chain
+    "ruff>=0.7.2,<0.8",
+    "mypy>=1.13.0,<2",
+    "pip-audit>=2.7.3,<3",
+    "pre-commit>=4.0.1,<5",
+    # Helpful at dev time
+    "types-jsonschema>=4.23.0.20240813",
+]
+
+[project.urls]
+Homepage = "https://example.invalid/ai-gitlab-pipeline-reviewer"
+Source = "https://example.invalid/ai-gitlab-pipeline-reviewer"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "alembic", "deploy", "pyproject.toml", "README.md"]
+
+# -- Pytest -----------------------------------------------------------------
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+]
+asyncio_mode = "auto"
+filterwarnings = [
+    "error",
+    # Hypothesis emits health-check warnings that we want to surface but not fail builds on locally
+    "default::hypothesis.errors.NonInteractiveExampleWarning",
+]
+markers = [
+    "integration: tests that require external services (Postgres, Redis, Vault)",
+    "slow: tests that take more than a few seconds",
+]
+
+# -- Coverage ---------------------------------------------------------------
+
+[tool.coverage.run]
+branch = true
+source = ["src/app"]
+omit = ["src/app/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]

@@ -1,0 +1,55 @@
+# CodeQL static analysis for security and code-quality issues.
+#
+# Runs on every push to main/master, on every pull request targeting
+# main/master, and on a weekly schedule so dormant branches still get
+# fresh analysis as new queries land in the CodeQL packs.
+#
+# Findings appear under: Security -> Code scanning alerts.
+
+name: CodeQL
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    # Mondays 06:17 UTC — off-hours and slightly off the top of the hour
+    # to spread load on GitHub's runner pools.
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write   # upload SARIF results to code scanning
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # Run the default + security-extended query suites for stronger
+          # coverage of injection / auth / crypto issues than the default.
+          queries: security-extended,security-and-quality
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: '/language:${{ matrix.language }}'

@@ -1,0 +1,77 @@
+# Dependabot configuration for the AI GitLab Pipeline Reviewer.
+#
+# Keeps three ecosystems current:
+#   - github-actions : versions used in .github/workflows/*.yml
+#   - pip            : Python runtime + dev dependencies declared in
+#                      pyproject.toml
+#   - docker         : base images referenced from Dockerfile(s)
+#
+# Updates open PRs against `main`. The `groups` reduce PR noise by
+# bundling related minor/patch upgrades together; majors get their own PR
+# so they can be reviewed individually.
+
+version: 2
+
+updates:
+  # GitHub Actions used in workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+
+  # Python dependencies (pyproject.toml + any requirements-*.txt).
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - python
+    commit-message:
+      prefix: deps
+      include: scope
+    groups:
+      python-minor-patch:
+        update-types: [minor, patch]
+      python-dev-tools:
+        patterns:
+          - ruff
+          - mypy
+          - pytest*
+          - hypothesis
+          - testcontainers*
+          - pip-audit
+          - pre-commit
+
+  # Container base images referenced from Dockerfile(s).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - docker
+    commit-message:
+      prefix: docker
+      include: scope

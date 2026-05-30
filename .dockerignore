@@ -1,0 +1,59 @@
+# Keep the build context small and free of secrets / VCS / caches.
+
+# Version control
+.git/
+.gitignore
+.gitattributes
+
+# Kiro spec / planning files (not needed at runtime)
+.kiro/
+
+# Python build / cache artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+*.whl
+*.tar.gz
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Tests and dev-only assets — keep the runtime image lean
+tests/
+docs/
+examples/
+
+# Local environment / secrets — never ship into images
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+.secrets/
+
+# Editor / OS noise
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Containers / compose state
+docker-compose.override.yml
+.docker/

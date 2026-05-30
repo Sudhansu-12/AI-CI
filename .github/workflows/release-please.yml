@@ -1,0 +1,41 @@
+# Automated semver releases via release-please.
+#
+# Watches Conventional Commits on the default branch and maintains a
+# "release PR" that bumps the version + updates the changelog. When you
+# merge that PR, it tags the release and creates the GitHub Release.
+#
+# Commit message conventions that drive version bumps:
+#   fix:      -> patch (0.0.X)
+#   feat:     -> minor (0.X.0)
+#   feat!: or "BREAKING CHANGE:" footer -> major (X.0.0)
+#
+# After the tag is created, release.yml (on `push: tags: v*`) builds and
+# publishes the distributions, and ci.yml builds + signs the image.
+
+name: Release Please
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # create release PRs, tags, and releases
+      pull-requests: write    # open/maintain the release PR
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          # `python` release type bumps the version in pyproject.toml and
+          # maintains CHANGELOG.md automatically.
+          release-type: python
+          # Token: the default GITHUB_TOKEN works, but PRs it opens will
+          # NOT trigger other workflows (GitHub safeguard). If you want the
+          # release PR merge to kick off ci.yml/release.yml, replace this
+          # with a fine-grained PAT stored as secrets.RELEASE_PLEASE_TOKEN.
+          token: ${{ secrets.GITHUB_TOKEN }}

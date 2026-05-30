@@ -1,0 +1,68 @@
+# Ruff configuration for ai-gitlab-pipeline-reviewer.
+# See: https://docs.astral.sh/ruff/
+
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = [
+    "alembic/versions",
+    "deploy",
+    ".venv",
+    "build",
+    "dist",
+]
+
+[lint]
+# A focused but strict ruleset. Keep rules deliberate; broad ALL is too noisy.
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "S",    # flake8-bandit (security)
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "PT",   # flake8-pytest-style
+    "RUF",  # ruff-specific
+    "ASYNC",
+    "TID",  # tidy imports
+    "TRY",  # tryceratops
+    "PL",   # pylint subset
+    "N",    # pep8-naming
+    "ANN",  # flake8-annotations (encourage typing)
+]
+ignore = [
+    "E501",     # line length handled by formatter
+    "ANN101",   # type for `self`
+    "ANN102",   # type for `cls`
+    "TRY003",   # long messages in exceptions
+    "PLR0913",  # too many arguments — common in FastAPI handlers
+    "PLR2004",  # magic value comparisons in tests
+    "S101",     # assert use; pytest needs assertions
+]
+unfixable = [
+    "F401",     # leave unused-import removal to humans by default
+]
+
+[lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S",        # security checks not relevant in tests
+    "ANN",      # tests do not require full annotations
+    "PLR2004",  # magic numbers OK in tests
+]
+"alembic/**/*.py" = ["ANN", "N"]
+
+[lint.isort]
+known-first-party = ["app"]
+combine-as-imports = true
+
+[lint.pydocstyle]
+convention = "google"
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true
