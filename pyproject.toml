@@ -58,7 +58,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     # Test
-    "pytest>=8.3.3,<9",
+    "pytest>=8.3.3,<10",
     "pytest-asyncio>=0.24.0,<0.25",
     "pytest-cov>=5.0.0,<6",
     "hypothesis>=6.115.0,<7",
