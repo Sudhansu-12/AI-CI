@@ -35,7 +35,7 @@ dependencies = [
     "alembic>=1.13.3,<1.14",
     # Async work queue + cache
     "arq>=0.26.1,<0.27",
-    "redis>=5.2.0,<6",
+    "redis>=5.2.0,<9",
     # YAML
     "ruamel.yaml>=0.18.6,<0.19",
     # LLM providers
