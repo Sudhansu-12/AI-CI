@@ -40,7 +40,7 @@ dependencies = [
     "ruamel.yaml>=0.18.6,<0.19",
     # LLM providers
     "anthropic>=0.39.0,<1",
-    "openai>=1.54.3,<2",
+    "openai>=1.54.3,<3",
     # Secrets / HTTP / schemas
     "hvac>=2.3.0,<3",
     "httpx>=0.27.2,<0.28",
