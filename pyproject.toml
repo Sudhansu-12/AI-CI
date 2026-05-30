@@ -24,7 +24,7 @@ classifiers = [
 # pip-tools) is the source of truth for reproducible installs.
 dependencies = [
     # Web framework + ASGI
-    "fastapi>=0.115.0,<0.116",
+    "fastapi>=0.115.0,<0.137",
     "uvicorn[standard]>=0.32.0,<0.33",
     # Settings / models
     "pydantic>=2.9.0,<3",
