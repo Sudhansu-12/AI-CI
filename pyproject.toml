@@ -59,7 +59,7 @@ dependencies = [
 dev = [
     # Test
     "pytest>=8.3.3,<9",
-    "pytest-asyncio>=0.24.0,<0.25",
+    "pytest-asyncio>=0.24.0,<1.5",
     "pytest-cov>=5.0.0,<6",
     "hypothesis>=6.115.0,<7",
     "testcontainers[postgres,redis]>=4.8.2,<5",
